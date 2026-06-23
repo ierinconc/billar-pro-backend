@@ -11,12 +11,14 @@ import java.util.List;
 
 
 @Repository
-public interface SesionRepository extends JpaRepository<Sesion, Long>{
+public interface    SesionRepository extends JpaRepository<Sesion, Long>{
     List<Sesion> findByFecha(LocalDate fecha);
 
     List<Sesion> findByFechaBetween(LocalDate inicio, LocalDate fin);
 
     @Query("SELECT s FROM Sesion s WHERE MONTH(s.fecha) = :mes AND YEAR(s.fecha) = :anio")
     List<Sesion> findByMesYAnio(@Param("mes")int mes, @Param("anio") int anio);
+
+    boolean existsByMesaId(Long mesaId);
 }
 

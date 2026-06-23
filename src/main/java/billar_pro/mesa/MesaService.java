@@ -1,5 +1,6 @@
 package billar_pro.mesa;
 
+import billar_pro.sesion.SesionRepository;
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -14,14 +15,16 @@ public class MesaService {
 
     private final SesionService sesionService;
     private final MesaRepository mesaRepository;
+    private final SesionRepository sesionRepository;
 
-        public MesaService(MesaRepository mesaRepository, SesionService sesionService){
+        public MesaService(MesaRepository mesaRepository, SesionService sesionService, SesionRepository sesionRepository){
             this.mesaRepository = mesaRepository;
             this.sesionService = sesionService;
+            this.sesionRepository = sesionRepository;
         }
 
         public List<Mesa> obtenerTodasLasMesas(){
-            return mesaRepository.findAll();
+            return mesaRepository.findAllByActivaTrue();
         }
 
         public Mesa guardarMesa(Mesa mesa){
@@ -32,6 +35,52 @@ public class MesaService {
             return mesaRepository.findById(id)
                     .orElseThrow(()-> new RuntimeException("Mesa no encontrada"));
         }
+
+        public Mesa crearMesa(Mesa mesaNueva) {
+            Integer numeroNuevo = mesaNueva.getNumero();
+
+            boolean alreadyExist = mesaRepository.existsByNumeroAndActivaTrue(numeroNuevo);
+
+            if (alreadyExist){
+                throw new RuntimeException("Ya existe una mesa activa con ese número");
+
+            }
+            if (mesaNueva.getPrecioPorHora() == null){
+                throw new RuntimeException("El precio de la hora por mesa es obligatorio");
+
+            }
+            if (mesaNueva.getPrecioPorHora() <= 0 ){
+                throw new RuntimeException("El precio del tiempo por mesa debe ser mayor a 0");
+
+            }else {
+                mesaNueva.setActiva(true);
+                mesaNueva.setEstado("LIBRE");
+
+                Mesa mesaGuardada = mesaRepository.save(mesaNueva);
+                return mesaGuardada;
+            }
+        }
+
+        public Mesa editarMesa(Long id, Mesa datosNuevos){
+
+            Mesa mesaExistente = obtenerMesaPorId(id);
+
+            if (mesaExistente == null ){
+                throw new RuntimeException("No existe esta mesa");
+            }
+            if (mesaExistente.getEstado().equals("OCUPADA")){
+                throw new RuntimeException("No se puede editar una mesa ocupada");
+            }
+
+
+            mesaExistente.setNumero(datosNuevos.getNumero());
+            mesaExistente.setPrecioPorHora(datosNuevos.getPrecioPorHora());
+
+            mesaRepository.save(mesaExistente);
+
+            return mesaExistente;
+        }
+
 
         public Mesa ocuparMesa(Long id){
             Mesa mesa = obtenerMesaPorId(id);
@@ -66,6 +115,51 @@ public class MesaService {
             mesaRepository.save(mesa);
             return resultado;
         }
+
+        public void eliminarMesa(Long id){
+
+            Mesa mesaExistente = obtenerMesaPorId(id);
+
+            if(mesaExistente == null){
+                throw new RuntimeException("Mesa no encontrada");
+            }
+
+            Boolean tieneSesiones = sesionRepository.existsByMesaId(id);
+
+            if (!tieneSesiones){
+                mesaRepository.deleteById(id);
+                return;
+            }
+
+            if (tieneSesiones){
+                mesaExistente.setActiva(false);
+                mesaRepository.save(mesaExistente);
+                return;
+            }
+        }
+
+        /*
+        FUNCIÓN eliminarMesa(idMesa)
+
+            mesaExistente = buscar mesa por id
+
+            si mesaExistente no existe:
+                lanzar error "Mesa no encontrada"
+
+            tieneSesiones = preguntar al repository de sesiones:
+                ¿existe alguna sesión con esta mesa?
+
+            si tieneSesiones es false:
+                borrar mesa de verdad
+                terminar
+
+            si tieneSesiones es true:
+                mesaExistente.activa = false
+                guardar mesaExistente
+                terminar
+
+        FIN
+         */
 
 }
 

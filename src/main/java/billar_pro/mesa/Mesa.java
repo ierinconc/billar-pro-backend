@@ -17,10 +17,13 @@ public class Mesa {
     private String estado;
 
     @Column(name="precio_por_hora", nullable = false)
-    private Double precioPorHora;
+    public Double precioPorHora;
 
     @Column(name= "hora_inicio")
     private LocalDateTime horaInicio;
+
+    @Column(nullable = false)
+    private Boolean activa = true;
 
     public Long getId() {return id;}
     public void setId(Long id) {this.id = id; }
@@ -36,6 +39,9 @@ public class Mesa {
 
     public LocalDateTime getHoraInicio(){return horaInicio;}
     public void setHoraInicio(LocalDateTime horaInicio){this.horaInicio = horaInicio; }
+
+    public Boolean getActiva() {return activa;}
+    public void setActiva(Boolean activa) {this.activa = activa;}
 
 }
 

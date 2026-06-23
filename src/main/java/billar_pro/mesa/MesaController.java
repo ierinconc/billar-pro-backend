@@ -1,5 +1,6 @@
 package billar_pro.mesa;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -19,7 +20,7 @@ public class MesaController {
 
     @PostMapping
     public Mesa crearMesa(@RequestBody Mesa mesa) {
-        return mesaService.guardarMesa(mesa);
+        return mesaService.crearMesa(mesa);
     }
 
     @GetMapping("{id}")
@@ -36,6 +37,20 @@ public class MesaController {
     public CierreMesaDTO cerrarMesa(@PathVariable Long id){
         return mesaService.cerrarMesa(id);
     }
+
+    @PutMapping("/{id}")
+    public Mesa editarMesa(@PathVariable Long id, @RequestBody Mesa datosNuevos) {
+        return mesaService.editarMesa(id, datosNuevos);
+    }
+
+    @DeleteMapping("/{id}/delete")
+    public ResponseEntity<Void> eliminarMesa(@PathVariable Long id) {
+        mesaService.eliminarMesa(id);
+        return ResponseEntity.noContent().build();
+    }
+
+
+
 
 
 }
