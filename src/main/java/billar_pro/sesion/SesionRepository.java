@@ -6,7 +6,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 
 
@@ -20,5 +19,9 @@ public interface    SesionRepository extends JpaRepository<Sesion, Long>{
     List<Sesion> findByMesYAnio(@Param("mes")int mes, @Param("anio") int anio);
 
     boolean existsByMesaId(Long mesaId);
+
+    List<Sesion> findByFechaAndHoraFinIsNotNull(LocalDate fecha);
+
+    List<Sesion> findByFechaBetweenAndHoraFinIsNotNull(LocalDate inicio, LocalDate fin);
 }
 

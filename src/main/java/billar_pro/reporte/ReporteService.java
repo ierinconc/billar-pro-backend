@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.ArrayList;
 import billar_pro.consumo.ConsumoRepository;
 import billar_pro.consumo.Consumo;
-import java.time.LocalDateTime;
+
 
 @Service
 public class ReporteService {
@@ -23,7 +23,7 @@ public class ReporteService {
     }
 
     public ReporteDTO reporteDiario(LocalDate fecha){
-        List<Sesion> sesiones = sesionRepository.findByFecha(fecha);
+        List<Sesion> sesiones = sesionRepository.findByFechaAndHoraFinIsNotNull(fecha);
 
         double totalMesas = 0.0;
         double totalConsumos = 0.0;
@@ -43,7 +43,7 @@ public class ReporteService {
     }
 
     public ReporteDTO reporteSemanal(LocalDate inicio,  LocalDate fin){
-        List<Sesion> sesiones = sesionRepository.findByFechaBetween(inicio, fin);
+        List<Sesion> sesiones = sesionRepository.findByFechaBetweenAndHoraFinIsNotNull(inicio, fin);
 
         double totalMesas = 0.0;
         double totalConsumos = 0.0;
@@ -63,7 +63,10 @@ public class ReporteService {
     }
 
     public ReporteDTO reporteMensual(int mes, int anio){
-        List<Sesion> sesiones = sesionRepository.findByMesYAnio(mes, anio);
+        LocalDate primerDia = LocalDate.of(anio, mes, 1);
+        LocalDate ultimoDia = primerDia.withDayOfMonth(primerDia.lengthOfMonth());
+
+        List<Sesion> sesiones = sesionRepository.findByFechaBetweenAndHoraFinIsNotNull(primerDia, ultimoDia);
 
         double totalMesas = 0.0;
         double totalConsumos = 0.0;
@@ -82,17 +85,19 @@ public class ReporteService {
         return reporte;
     }
     public List<IngresoPorMesaDTO> ingresosPorMesaDiario(LocalDate fecha) {
-        List<Sesion> sesiones = sesionRepository.findByFecha(fecha);
+        List<Sesion> sesiones = sesionRepository.findByFechaAndHoraFinIsNotNull(fecha);
         return agruparPorMesa(sesiones);
     }
 
     public List<IngresoPorMesaDTO> ingresosPorMesaSemanal(LocalDate inicio, LocalDate fin) {
-        List<Sesion> sesiones = sesionRepository.findByFechaBetween(inicio, fin);
+        List<Sesion> sesiones = sesionRepository.findByFechaBetweenAndHoraFinIsNotNull(inicio, fin);
         return agruparPorMesa(sesiones);
     }
 
     public List<IngresoPorMesaDTO> ingresosPorMesaMensual(int mes, int anio) {
-        List<Sesion> sesiones = sesionRepository.findByMesYAnio(mes, anio);
+        LocalDate primerDia = LocalDate.of(anio, mes, 1);
+        LocalDate ultimoDia = primerDia.withDayOfMonth(primerDia.lengthOfMonth());
+        List<Sesion> sesiones = sesionRepository.findByFechaBetweenAndHoraFinIsNotNull(primerDia, ultimoDia);
         return agruparPorMesa(sesiones);
     }
 
@@ -119,7 +124,7 @@ public class ReporteService {
     }
 
     public List<IngresoPorDiaDTO> ingresosPorDia(LocalDate inicio, LocalDate fin) {
-        List<Sesion> sesiones = sesionRepository.findByFechaBetween(inicio, fin);
+        List<Sesion> sesiones = sesionRepository.findByFechaBetweenAndHoraFinIsNotNull(inicio, fin);
 
         Map<LocalDate, IngresoPorDiaDTO> mapa = new HashMap<>();
 
