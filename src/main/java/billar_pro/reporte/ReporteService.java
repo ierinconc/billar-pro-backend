@@ -147,25 +147,19 @@ public class ReporteService {
     }
 
     public List<ProductoTopDTO> productosTopDiario(LocalDate fecha) {
-        LocalDateTime inicio = fecha.atStartOfDay();
-        LocalDateTime fin = fecha.atTime(23, 59, 59);
-        List<Consumo> consumos = consumoRepository.findByFechaBetween(inicio, fin);
+        List<Consumo> consumos = consumoRepository.findBySesionFechaAndSesionHoraFinIsNotNull(fecha);
         return agruparPorProducto(consumos);
     }
 
     public List<ProductoTopDTO> productosTopSemanal(LocalDate inicio, LocalDate fin) {
-        LocalDateTime inicioDT = inicio.atStartOfDay();
-        LocalDateTime finDT = fin.atTime(23, 59, 59);
-        List<Consumo> consumos = consumoRepository.findByFechaBetween(inicioDT, finDT);
+        List<Consumo> consumos = consumoRepository.findBySesionFechaBetweenAndSesionHoraFinIsNotNull(inicio, fin);
         return agruparPorProducto(consumos);
     }
 
     public List<ProductoTopDTO> productosTopMensual(int mes, int anio) {
         LocalDate primerDia = LocalDate.of(anio, mes, 1);
         LocalDate ultimoDia = primerDia.withDayOfMonth(primerDia.lengthOfMonth());
-        LocalDateTime inicioDT = primerDia.atStartOfDay();
-        LocalDateTime finDT = ultimoDia.atTime(23, 59, 59);
-        List<Consumo> consumos = consumoRepository.findByFechaBetween(inicioDT, finDT);
+        List<Consumo> consumos = consumoRepository.findBySesionFechaBetweenAndSesionHoraFinIsNotNull(primerDia, ultimoDia);
         return agruparPorProducto(consumos);
     }
 
