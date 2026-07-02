@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:16
+    container_name: billarpro-postgres
+    restart: always
+    environment:
+      POSTGRES_DB: billardb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: mcrmael11
+    ports:
+      - "5433:5432"
+    volumes:
+      - billarpro_postgres_data:/var/lib/postgresql/data
+
+volumes:
+  billarpro_postgres_data:

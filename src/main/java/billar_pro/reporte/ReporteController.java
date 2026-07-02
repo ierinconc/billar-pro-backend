@@ -1,4 +1,5 @@
 package billar_pro.reporte;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
@@ -61,5 +62,14 @@ public class ReporteController {
     public List<ProductoTopDTO> productosTopMensual(@RequestParam int mes, @RequestParam int anio) {
         return reporteService.productosTopMensual(mes, anio);
     }
+
+    @GetMapping("/ticket-promedio")
+    public TicketPromedioDTO ticketPromedio(
+            @RequestParam LocalDate inicio,
+            @RequestParam LocalDate fin
+    ) {
+        return reporteService.ticketPromedio(inicio, fin);
+    }
+
 
 }
