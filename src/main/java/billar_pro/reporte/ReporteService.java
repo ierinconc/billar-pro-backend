@@ -196,4 +196,74 @@ public class ReporteService {
         return resultado;
     }
 
+    /*
+    ticketPromedio(inicio, fin):
+    buscar sesiones entre inicio y fin
+    solo sesiones con horaFin no nula
+
+    iniciar acumuladores:
+        totalFacturado = 0
+        totalMesas = 0
+        totalConsumos = 0
+
+    recorrer sesiones:
+        sumar totalGeneral
+        sumar totalMesa
+        sumar totalConsumos
+
+    partidasCerradas = tamaño de la lista
+
+    si partidasCerradas es 0:
+        ticketPromedio = 0
+        promedioMesa = 0
+        promedioConsumo = 0
+
+    si no:
+        ticketPromedio = totalFacturado / partidasCerradas
+        promedioMesa = totalMesas / partidasCerradas
+        promedioConsumo = totalConsumos / partidasCerradas
+
+    devolver TicketPromedioDTO
+    */
+
+
+
+    public TicketPromedioDTO ticketPromedio (LocalDate inicio, LocalDate fin){
+
+        List<Sesion> sesiones = sesionRepository.findByFechaBetweenAndHoraFinIsNotNull(inicio, fin);
+
+        Double totalFacturado = 0.0;
+        Double totalMesa = 0.0;
+        Double totalConsumos = 0.0;
+
+        for (Sesion sesion : sesiones){
+            totalFacturado = totalFacturado + sesion.getTotalGeneral();
+            totalConsumos =  totalConsumos + sesion.getTotalConsumos();
+            totalMesa = totalMesa + sesion.getTotalMesa();
+        }
+
+        Integer partidasCerradas = sesiones.size();
+
+        Double ticketPromedio = 0.0;
+        Double promedioMesa = 0.0;
+        Double promedioConsumos = 0.0;
+
+        if (partidasCerradas > 0) {
+            ticketPromedio = totalFacturado / partidasCerradas;
+            promedioMesa = totalMesa / partidasCerradas;
+            promedioConsumos = totalConsumos / partidasCerradas;
+        }
+
+        TicketPromedioDTO dto = new TicketPromedioDTO();
+        dto.setTotalFacturado(totalFacturado);
+        dto.setTotalMesas(totalMesa);
+        dto.setTotalConsumos(totalConsumos);
+        dto.setPartidasCerradas(partidasCerradas);
+        dto.setTicketPromedio(ticketPromedio);
+        dto.setPromedioMesa(promedioMesa);
+        dto.setPromedioConsumos(promedioConsumos);
+
+        return dto;
+    }
+
 }
